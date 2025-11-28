@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>2-Step Student Registration</title>
+  <style>
+    body{font-family:sans-serif;display:flex;min-height:100vh;align-items:center;justify-content:center;background:#f6f8fb}
+    .card{background:#fff;padding:20px;border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.06);width:320px}
+    .step{display:none}
+    .step.active{display:block}
+    label{display:block;margin:10px 0 6px;font-size:14px}
+    input{width:100%;padding:8px;border:1px solid #ddd;border-radius:4px}
+    .actions{display:flex;justify-content:space-between;margin-top:16px}
+    button{padding:8px 12px;border-radius:6px;border:0;background:#2563eb;color:#fff;cursor:pointer}
+    button.secondary{background:#6b7280}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <form id="regForm">
+      <!-- Step 1 -->
+      <div class="step active" data-step="1">
+        <h3>Step 1 — Details</h3>
+        <label for="name">Name</label>
+        <input id="name" name="name" required />
+        <label for="email">Email</label>
+        <input id="email" name="email" required />
+        <div class="actions">
+          <div></div>
+          <button type="button" id="next">Next</button>
+        </div>
+      </div>
+
+      <!-- Step 2 -->
+      <div class="step" data-step="2">
+        <h3>Step 2 — Summary</h3>
+        <p><strong>Name:</strong> <span id="sum-name"></span></p>
+        <p><strong>Email:</strong> <span id="sum-email"></span></p>
+        <div class="actions">
+          <button type="button" class="secondary" id="back">Back</button>
+          <button type="submit">Submit</button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <script>
+    const steps = [...document.querySelectorAll('.step')];
+    const showStep = n => { steps.forEach(s=>s.classList.remove('active')); steps[n-1].classList.add('active'); };
+
+    const nameIn = document.getElementById('name');
+    const emailIn = document.getElementById('email');
+    const nextBtn = document.getElementById('next');
+    const backBtn = document.getElementById('back');
+    const sumName = document.getElementById('sum-name');
+    const sumEmail = document.getElementById('sum-email');
+    let current = 1;
+
+    function validEmail(e){ return /\S+@\S+\.\S+/.test(e); }
+
+    nextBtn.addEventListener('click', ()=>{
+      const name = nameIn.value.trim();
+      const email = emailIn.value.trim();
+      if(!name){ alert('Please enter name'); nameIn.focus(); return; }
+      if(!validEmail(email)){ alert('Please enter a valid email'); emailIn.focus(); return; }
+      sumName.textContent = name;
+      sumEmail.textContent = email;
+      current = 2; showStep(current);
+    });
+
+    backBtn.addEventListener('click', ()=>{ current = 1; showStep(current); });
+
+    document.getElementById('regForm').addEventListener('submit', e=>{
+      e.preventDefault();
+      alert('Submitted — ' + nameIn.value.trim() + ' (' + emailIn.value.trim() + ')');
+      // here you could send data via fetch
+    });
+  </script>
+</body>
+</html>
